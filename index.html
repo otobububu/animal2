@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>どうぶつをうごかそう！</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            touch-action: none;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 50%, #90EE90 50%, #90EE90 100%);
+            font-family: 'Hiragino Sans', 'Meiryo', sans-serif;
+        }
+        .animal {
+            position: absolute;
+            cursor: move;
+            user-select: none;
+            transition: transform 0.1s ease;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+            /* ロイロノートのブラウザ内での誤動作防止 */
+            -webkit-user-drag: none;
+        }
+        .animal:active {
+            transform: scale(1.1);
+            z-index: 100;
+        }
+        .animal-emoji {
+            font-size: clamp(60px, 15vw, 100px);
+            line-height: 1;
+        }
+        .animal-label {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-weight: bold;
+            font-size: clamp(14px, 3vw, 20px);
+            margin-top: 5px;
+            border: 2px solid #555;
+            white-space: nowrap;
+        }
+        .drop-zone {
+            pointer-events: none;
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-size: clamp(1.5rem, 5vw, 3rem);
+        }
+        #sky-label { top: 15%; }
+        #ground-label { bottom: 15%; }
+
+        /* ロイロノートのカード内で操作しやすいようUIを調整 */
+        .info-panel {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            z-index: 50;
+            pointer-events: none;
+            max-width: 80%;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen m-0 p-0 overflow-hidden">
+
+    <div id="sky-label" class="drop-zone">☁️ そら ☁️</div>
+    <div id="ground-label" class="drop-zone">🌱 くさっぱら 🌱</div>
+
+    <div class="info-panel">
+        <h1 class="text-lg font-bold text-green-700 m-0">どうぶつをうごかそう！</h1>
+        <p class="text-xs text-gray-600">すきなどうぶつを つかんで うごかしてね</p>
+    </div>
+
+    <div id="game-container" class="relative w-full h-full">
+        <div class="animal" id="elephant" style="top: 60%; left: 10%;">
+            <span class="animal-emoji">🐘</span>
+            <span class="animal-label">ゾウ</span>
+        </div>
+        <div class="animal" id="giraffe" style="top: 55%; left: 30%;">
+            <span class="animal-emoji">🦒</span>
+            <span class="animal-label">キリン</span>
+        </div>
+        <div class="animal" id="tiger" style="top: 70%; left: 50%;">
+            <span class="animal-emoji">🐅</span>
+            <span class="animal-label">トラ</span>
+        </div>
+        <div class="animal" id="monkey" style="top: 65%; left: 75%;">
+            <span class="animal-emoji">🐒</span>
+            <span class="animal-label">サル</span>
+        </div>
+        <div class="animal" id="eagle" style="top: 15%; left: 45%;">
+            <span class="animal-emoji">🦅</span>
+            <span class="animal-label">ワシ</span>
+        </div>
+    </div>
+
+    <script>
+        const animals = document.querySelectorAll('.animal');
+        let activeElement = null;
+        let offset = { x: 0, y: 0 };
+
+        function onStart(e) {
+            const target = e.target.closest('.animal');
+            if (target) {
+                activeElement = target;
+                const touch = e.type === 'touchstart' ? e.touches[0] : e;
+                
+                const rect = activeElement.getBoundingClientRect();
+                offset.x = touch.clientX - rect.left;
+                offset.y = touch.clientY - rect.top;
+                
+                activeElement.style.transition = 'none';
+            }
+        }
+
+        function onMove(e) {
+            if (!activeElement) return;
+            
+            // ロイロノートの画面スクロールを防止
+            if (e.cancelable) e.preventDefault();
+            
+            const touch = e.type === 'touchmove' ? e.touches[0] : e;
+            
+            let x = touch.clientX - offset.x;
+            let y = touch.clientY - offset.y;
+
+            const maxX = window.innerWidth - activeElement.offsetWidth;
+            const maxY = window.innerHeight - activeElement.offsetHeight;
+            
+            x = Math.max(0, Math.min(x, maxX));
+            y = Math.max(0, Math.min(y, maxY));
+
+            activeElement.style.left = x + 'px';
+            activeElement.style.top = y + 'px';
+        }
+
+        function onEnd() {
+            if (activeElement) {
+                activeElement.style.transition = 'transform 0.1s ease';
+                activeElement = null;
+            }
+        }
+
+        window.addEventListener('mousedown', onStart);
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onEnd);
+        window.addEventListener('touchstart', onStart, { passive: false });
+        window.addEventListener('touchmove', onMove, { passive: false });
+        window.addEventListener('touchend', onEnd);
+    </script>
+</body>
+</html>
